@@ -1,10 +1,9 @@
 spring:
   server:
-    port: ${POST:8080}
+    port: ${PORT:8080}
   application:
     name: orders-api
-  data:
-    mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/orders}
-      auto-index-creation: true
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/orders}
+    auto-index-creation: true
 
