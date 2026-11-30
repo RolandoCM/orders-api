@@ -11,10 +11,10 @@ app:
   connectors:
     orders-api:
       uri: https://6994a4eab081bc23e9c0f61e.mockapi.io/api/v1/pedidos
-      timeout: 10,
-      read-timeout: 10
+      timeout: 3s,
+      read-timeout: 5s
 
     items-api:
       uri: https://6994a4eab081bc23e9c0f61e.mockapi.io/api/v1/items
-      timeout: 10
-      read-timeout: 10
+      timeout: 3s
+      read-timeout: 5s

@@ -18,8 +18,8 @@ public class AppConfig {
     @Bean(name = "orders-api-client")
     public RestClient createOrdersApiClient(RestClient.Builder builder, ClientsConfig clientsConfig) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(clientsConfig.ordersApi().timeout()));
-        factory.setConnectTimeout(Duration.ofSeconds(clientsConfig.ordersApi().readTimeout()));
+        factory.setConnectTimeout((int)clientsConfig.ordersApi().timeout().toMillis());
+        factory.setConnectTimeout((int)clientsConfig.ordersApi().readTimeout().toMillis());
 
         return builder
                 .baseUrl(clientsConfig.ordersApi().uri())
@@ -29,8 +29,8 @@ public class AppConfig {
     @Bean(name = "items-api-client")
     public RestClient createItemsApiClient(RestClient.Builder builder, ClientsConfig clientsConfig) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(clientsConfig.itemsApi().timeout()));
-        factory.setConnectTimeout(Duration.ofSeconds(clientsConfig.itemsApi().readTimeout()));
+        factory.setConnectTimeout((int)clientsConfig.itemsApi().timeout().toMillis());
+        factory.setConnectTimeout((int)clientsConfig.itemsApi().readTimeout().toMillis());
 
         return builder
                 .baseUrl(clientsConfig.itemsApi().uri())
