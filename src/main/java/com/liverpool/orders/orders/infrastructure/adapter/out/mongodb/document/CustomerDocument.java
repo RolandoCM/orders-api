@@ -15,5 +15,5 @@ public record CustomerDocument(
     @Indexed String email,
     ShippingAddressDocument shippingAddress,
     List<String> orders,
-    Instant createAt,
+    Instant createdAt,
     Instant updatedAt) {}

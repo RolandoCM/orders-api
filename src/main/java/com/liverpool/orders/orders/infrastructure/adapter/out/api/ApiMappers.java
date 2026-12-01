@@ -7,7 +7,10 @@ import com.liverpool.orders.orders.infrastructure.adapter.out.api.dto.ItemDto;
 import com.liverpool.orders.orders.infrastructure.adapter.out.api.dto.PedidoDto;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-
+/**
+ * Translates the external {@code /pedidos} and {@code /items} payloads into the domain model, so
+ * the source's naming and data quirks stay in this adapter.
+ */
 public final class ApiMappers {
   private ApiMappers() {}
 

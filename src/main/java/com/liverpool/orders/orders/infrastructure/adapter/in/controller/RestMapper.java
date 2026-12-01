@@ -1,10 +1,16 @@
 package com.liverpool.orders.orders.infrastructure.adapter.in.controller;
 
 import com.liverpool.orders.orders.application.port.in.CustomerCommand;
+import com.liverpool.orders.orders.application.port.in.ItemSearchResult;
 import com.liverpool.orders.orders.domain.model.Customer;
+import com.liverpool.orders.orders.domain.model.Item;
+import com.liverpool.orders.orders.domain.model.Order;
 import com.liverpool.orders.orders.domain.model.ShippingAddress;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CreateCustomerRequest;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CustomerResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.ItemResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.ItemSearchResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.OrderResponse;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.ShippingAddressDto;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.UpdateCustomerRequest;
 
@@ -12,45 +18,26 @@ public final class RestMapper {
 
   private RestMapper() {}
 
-  /**
-   * Convierte una petición de alta en comando.
-   *
-   * @param request petición
-   * @return comando
-   */
   public static CustomerCommand toCommand(CreateCustomerRequest request) {
     return new CustomerCommand(
         request.userId().trim(),
         request.firstName(),
-        request.paternalLastName(),
+        request.lastName(),
         request.maternalLastName(),
         request.email(),
         toDomain(request.shippingAddress()));
   }
 
-  /**
-   * Convierte una petición de actualización en comando.
-   *
-   * @param userId identificador tomado de la URL
-   * @param request petición
-   * @return comando
-   */
   public static CustomerCommand toCommand(String userId, UpdateCustomerRequest request) {
     return new CustomerCommand(
         userId,
         request.firstName(),
-        request.paternalLastName(),
+        request.lastName(),
         request.maternalLastName(),
         request.email(),
         toDomain(request.shippingAddress()));
   }
 
-  /**
-   * Convierte una dirección REST a dominio.
-   *
-   * @param dto dirección REST (puede ser {@code null})
-   * @return dirección de dominio o {@code null}
-   */
   public static ShippingAddress toDomain(ShippingAddressDto dto) {
     if (dto == null) {
       return null;
@@ -67,12 +54,6 @@ public final class RestMapper {
         dto.references());
   }
 
-  /**
-   * Convierte una dirección de dominio a REST.
-   *
-   * @param address dirección de dominio (puede ser {@code null})
-   * @return dirección REST o {@code null}
-   */
   public static ShippingAddressDto toDto(ShippingAddress address) {
     if (address == null) {
       return null;
@@ -89,12 +70,6 @@ public final class RestMapper {
         address.references());
   }
 
-  /**
-   * Convierte un cliente de dominio a respuesta.
-   *
-   * @param customer cliente
-   * @return respuesta REST
-   */
   public static CustomerResponse toResponse(Customer customer) {
     return new CustomerResponse(
         customer.userId(),
@@ -106,5 +81,34 @@ public final class RestMapper {
         customer.orders(),
         customer.createdAt(),
         customer.updatedAt());
+  }
+
+  public static OrderResponse toResponse(Order order) {
+    return new OrderResponse(
+        order.orderRef(),
+        order.userId(),
+        order.channel().name(),
+        order.statusOrder(),
+        order.storeName(),
+        order.marketPlace(),
+        order.giftRegistry(),
+        order.items().stream().map(RestMapper::toResponse).toList());
+  }
+
+  public static ItemSearchResponse toResponse(ItemSearchResult result) {
+    Item item = result.item();
+    return new ItemSearchResponse(
+        result.orderRef(),
+        result.userId(),
+        item.itemId(),
+        item.skuId(),
+        item.displayName(),
+        item.quantity(),
+        item.deliveryStatus());
+  }
+
+  private static ItemResponse toResponse(Item item) {
+    return new ItemResponse(
+        item.itemId(), item.skuId(), item.displayName(), item.quantity(), item.deliveryStatus());
   }
 }

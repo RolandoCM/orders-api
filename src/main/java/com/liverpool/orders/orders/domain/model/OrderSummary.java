@@ -1,13 +1,12 @@
 package com.liverpool.orders.orders.domain.model;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDate;
 import java.util.List;
 
 public record OrderSummary(
     String orderRef,
     String userId,
-    @JsonProperty("canal") SalesChannel salesChannel,
+    SalesChannel salesChannel,
     LocalDate orderStatus,
     String storeName,
     boolean marketPlace,

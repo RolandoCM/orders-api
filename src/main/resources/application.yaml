@@ -1,12 +1,18 @@
+server:
+  port: ${PORT:8080}
 spring:
-  server:
-    port: ${PORT:8080}
   application:
     name: orders-api
   mongodb:
     uri: ${MONGODB_URI:mongodb://localhost:27017/orders}
     auto-index-creation: true
-
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+    operations-sorter: method
 app:
   connectors:
     orders-api:

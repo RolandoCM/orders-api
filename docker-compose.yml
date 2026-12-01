@@ -16,8 +16,10 @@ services:
       - mongodb
     ports:
       - "8080:8080"
+      - "5005:5005" # Debug port
     environment:
-      MONGODB_URI: mongodb://mongodb:27017/orders
+      - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      - MONGODB_URI=mongodb://mongodb:27017/orders
 
 volumes:
   mongodb-data:

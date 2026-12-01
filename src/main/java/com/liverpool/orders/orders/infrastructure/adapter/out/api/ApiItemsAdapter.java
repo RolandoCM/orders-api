@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-
+/** Output adapter that reads the product catalog from the external {@code /items} service. */
 @Component
 public class ApiItemsAdapter implements ItemProviderPort {
 
