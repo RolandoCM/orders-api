@@ -4,10 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ItemDto(
-        String id,
-        String itemId,
-        String skuId,
-        int quantity,
-        String displayName,
-        String deliveryStatus) {
-}
+    String id,
+    String itemId,
+    String skuId,
+    int quantity,
+    String displayName,
+    String deliveryStatus) {}
