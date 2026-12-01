@@ -1,0 +1,1159 @@
+{
+  "info": {
+    "_postman_id": "0b6492e7-ad54-4a19-bd01-767f39b57974",
+    "name": "Orders API",
+    "description": "Requests for every endpoint of the Orders API, with tests.\n\n- **Customer** creates its own customer with a unique `userId`, so it doesn't depend on preloaded data, and deletes it at the end. Run this folder in order (Collection Runner).\n- **Orders** and **Search** read the external `/pedidos` and `/items` services; their tests use the current mockapi data.\n\nSet `baseUrl` in the environment (default `http://localhost:8080`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "3806033"
+  },
+  "item": [
+    {
+      "name": "Customer",
+      "item": [
+        {
+          "name": "Create customer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Unique id per run, so the collection can be run repeatedly",
+                  "pm.collectionVariables.set(\"newUserId\", \"postman-\" + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Location header points to the customer\", () =>",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.eql(\"/api/v1/customers/\" + pm.collectionVariables.get(\"newUserId\")));",
+                  "pm.test(\"Response has the customer data\", () => {",
+                  "    pm.expect(body.userId).to.eql(pm.collectionVariables.get(\"newUserId\"));",
+                  "    pm.expect(body.paternalLastName).to.eql(\"Méndez\");",
+                  "    pm.expect(body.orders).to.be.an(\"array\");",
+                  "    pm.expect(body.createdAt).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{newUserId}}\",\n  \"firstName\": \"Laura\",\n  \"lastName\": \"Méndez\",\n  \"maternalLastName\": \"Ruiz\",\n  \"email\": \"laura.mendez@example.com\",\n  \"shippingAddress\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create customer - duplicate userId (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Problem Details body\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(409);",
+                  "    pm.expect(body.title).to.eql(\"Cliente duplicado\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{newUserId}}\",\n  \"firstName\": \"Laura\",\n  \"lastName\": \"Méndez\",\n  \"maternalLastName\": \"Ruiz\",\n  \"email\": \"laura.mendez@example.com\",\n  \"shippingAddress\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create customer - invalid body (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem Details body\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"\",\n  \"firstName\": \"Laura\",\n  \"lastName\": \"Méndez\",\n  \"email\": \"no-es-correo\",\n  \"shippingAddress\": {\n    \"street\": \"Av. Insurgentes Sur\",\n    \"exteriorNumber\": \"1235\",\n    \"interiorNumber\": null,\n    \"neighborhood\": \"Del Valle\",\n    \"city\": \"Benito Juárez\",\n    \"state\": \"Ciudad de México\",\n    \"zipCode\": \"123\",\n    \"country\": \"México\",\n    \"references\": \"Portón negro\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            },
+            "description": "Blank userId, invalid email and a 3-digit zip code."
+          },
+          "response": []
+        },
+        {
+          "name": "Get customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Same customer\", () => pm.expect(pm.response.json().userId).to.eql(pm.collectionVariables.get(\"newUserId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List customers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Contains the new customer\", () =>",
+                  "    pm.expect(body.map(c => c.userId)).to.include(pm.collectionVariables.get(\"newUserId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Data updated\", () => {",
+                  "    pm.expect(body.firstName).to.eql(\"Laura Elena\");",
+                  "    pm.expect(body.email).to.eql(\"laura.elena@example.com\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Laura Elena\",\n  \"lastName\": \"Méndez\",\n  \"maternalLastName\": \"Ruiz\",\n  \"email\": \"laura.elena@example.com\",\n  \"shippingAddress\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save shipping address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Address returned\", () => pm.expect(pm.response.json().zipCode).to.eql(\"03100\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"street\": \"Av. Insurgentes Sur\",\n  \"exteriorNumber\": \"1235\",\n  \"interiorNumber\": null,\n  \"neighborhood\": \"Del Valle\",\n  \"city\": \"Benito Juárez\",\n  \"state\": \"Ciudad de México\",\n  \"zipCode\": \"03100\",\n  \"country\": \"México\",\n  \"references\": \"Portón negro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}/shipping-address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}",
+                "shipping-address"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get shipping address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Address stored\", () => pm.expect(pm.response.json().street).to.eql(\"Av. Insurgentes Sur\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}/shipping-address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}",
+                "shipping-address"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update customer - keeps address when omitted",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Address kept\", () => pm.expect(pm.response.json().shippingAddress.zipCode).to.eql(\"03100\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Laura Elena\",\n  \"lastName\": \"Méndez\",\n  \"email\": \"laura.elena@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete shipping address",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}/shipping-address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}",
+                "shipping-address"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get shipping address - after delete (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem Details body\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.title).to.eql(\"Recurso no encontrado\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}/shipping-address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}",
+                "shipping-address"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get customer - after delete (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem Details body\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "    pm.expect(body.title).to.eql(\"Recurso no encontrado\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Shipping address - unknown customer (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Problem Details body\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"street\": \"Av. Insurgentes Sur\",\n  \"exteriorNumber\": \"1235\",\n  \"interiorNumber\": null,\n  \"neighborhood\": \"Del Valle\",\n  \"city\": \"Benito Juárez\",\n  \"state\": \"Ciudad de México\",\n  \"zipCode\": \"03100\",\n  \"country\": \"México\",\n  \"references\": \"Portón negro\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{newUserId}}/shipping-address",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{newUserId}}",
+                "shipping-address"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Run in order: create, read, update, shipping address, delete."
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "List orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Order shape\", () => {",
+                  "    const o = Array.isArray(pm.response.json()) ? pm.response.json()[0] : pm.response.json();",
+                  "    if (!o) { return; }",
+                  "    pm.expect(o).to.have.all.keys(\"orderRef\", \"userId\", \"channel\", \"statusOrder\", \"storeName\", \"marketPlace\", \"giftRegistry\", \"items\");",
+                  "    pm.expect([\"ONLINE\", \"PHYSICAL\", \"UNKNOWN\"]).to.include(o.channel);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Order shape\", () => {",
+                  "    const o = Array.isArray(pm.response.json()) ? pm.response.json()[0] : pm.response.json();",
+                  "    if (!o) { return; }",
+                  "    pm.expect(o).to.have.all.keys(\"orderRef\", \"userId\", \"channel\", \"statusOrder\", \"storeName\", \"marketPlace\", \"giftRegistry\", \"items\");",
+                  "    pm.expect([\"ONLINE\", \"PHYSICAL\", \"UNKNOWN\"]).to.include(o.channel);",
+                  "});",
+                  "pm.test(\"Same orderRef\", () => pm.expect(pm.response.json().orderRef).to.eql(pm.collectionVariables.get(\"orderRef\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/orders/{{orderRef}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "orders",
+                "{{orderRef}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Orders of a customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"All belong to the customer\", () =>",
+                  "    body.forEach(o => pm.expect(o.userId).to.eql(pm.collectionVariables.get(\"userId\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{userId}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{userId}}",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search orders - store without accents",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"At least one result\", () => pm.expect(body.length).to.be.above(0));",
+                  "pm.test(\"Every result matches\", () => body.forEach(o => pm.expect(o.storeName).to.include(\"Galer\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/orders?storeName=galerias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "storeName",
+                  "value": "galerias"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search orders - orderRef prefix",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Every result matches\", () => body.forEach(o => pm.expect(o.orderRef).to.include(\"301009\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/orders?orderRef=301009",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "orderRef",
+                  "value": "301009"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search orders - delivery month",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Every result matches\", () => body.forEach(o => pm.expect(o.statusOrder).to.include(\"2025-11\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/orders?orderStatus=2025-11",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "orderStatus",
+                  "value": "2025-11"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search orders - combined filters (AND)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Every result matches\", () => body.forEach(o => pm.expect(o.statusOrder).to.include(\"2025-12-06\")));",
+                  "pm.test(\"Every result matches\", () => body.forEach(o => pm.expect(o.storeName).to.include(\"Monterrey\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/orders?orderStatus=2025-12-06&storeName=monterrey",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "orderStatus",
+                  "value": "2025-12-06"
+                },
+                {
+                  "key": "storeName",
+                  "value": "monterrey"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search orders - by product name",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Each order has a matching product\", () => body.forEach(o =>",
+                  "    pm.expect(o.items.some(i => i.displayName.toLowerCase().includes(\"levi\"))).to.be.true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/orders?item=levis",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "item",
+                  "value": "levis"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search orders - invalid limit (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem Details body\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/orders?limit=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "abc"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search items - prefix",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Best match first\", () => pm.expect(body[0].displayName).to.eql(\"Play Station 5\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/items?query=pla",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "pla"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search items - without spaces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Finds Play Station 5\", () => pm.expect(body.map(i => i.displayName)).to.include(\"Play Station 5\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/items?query=playstation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "playstation"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search items - typo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Body is an array\", () => pm.expect(body).to.be.an(\"array\"));",
+                  "pm.test(\"Finds logitech products\", () => {",
+                  "    pm.expect(body.length).to.be.above(0);",
+                  "    body.forEach(i => pm.expect(i.displayName.toLowerCase()).to.include(\"logitech\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/items?query=logitec",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "items"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "logitec"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Search items - missing query (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Problem Details body\", () => {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\");",
+                  "    const body = pm.response.json();",
+                  "    pm.expect(body.status).to.eql(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/search/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search",
+                "items"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "newUserId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": "75c97531-abf5-4524-8107-90aa48d08efc"
+    },
+    {
+      "key": "orderRef",
+      "value": "3010091676"
+    }
+  ]
+}
