@@ -1,0 +1,671 @@
+openapi: 3.0.3
+info:
+  title: Orders API
+  version: v1
+  description: |
+    Manages customers, their shipping address and the orders placed through the app and the website.
+
+    - **Orders are read-only.** They are assembled from two external services: `/pedidos` (orders)
+      and `/items` (products). Item ids referenced by an order that do not exist in `/items` are
+      left out of the response.
+    - **Customers** are stored in MongoDB. Their `orders` field holds the `orderRef` of every order
+      in `/pedidos` with the same `userId`; it is filled on create and refreshed on every update.
+    - **Search** is type-ahead and tolerant: it ignores accents, case, commas and apostrophes, and
+      accepts minor typos (0 edits up to 3 letters, 1 up to 6, 2 from 7).
+    - **Errors** use Problem Details (RFC 9457, `application/problem+json`).
+servers:
+  - url: /
+    description: Current server
+
+tags:
+  - name: Customers
+    description: Customer data (CRUD)
+  - name: Shipping address
+    description: A customer's shipping address
+  - name: Orders
+    description: Orders assembled from /pedidos and /items
+  - name: Search
+    description: Type-ahead search of orders and products
+
+paths:
+  /api/v1/customers:
+    post:
+      tags: [Customers]
+      summary: Create a customer
+      description: |
+        Registers the customer and fills `orders` with the `orderRef` of their orders in `/pedidos`.
+        Leading and trailing spaces in `userId` are removed.
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCustomerRequest'
+      responses:
+        '201':
+          description: Customer created
+          headers:
+            Location:
+              description: URL of the new customer
+              schema:
+                type: string
+                example: /api/v1/customers/75c97531-abf5-4524-8107-90aa48d08efc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    get:
+      tags: [Customers]
+      summary: List customers
+      operationId: listCustomers
+      responses:
+        '200':
+          description: All registered customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerResponse'
+
+  /api/v1/customers/{userId}:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Customers]
+      summary: Get a customer
+      operationId: getCustomer
+      responses:
+        '200':
+          description: Customer found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Customers]
+      summary: Update a customer
+      description: |
+        Replaces the customer's personal data and refreshes `orders` from `/pedidos`.
+        If `shippingAddress` is omitted or `null`, the current address is kept.
+      operationId: updateCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCustomerRequest'
+      responses:
+        '200':
+          description: Customer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      tags: [Customers]
+      summary: Delete a customer
+      operationId: deleteCustomer
+      responses:
+        '204':
+          description: Customer deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/customers/{userId}/orders:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Orders]
+      summary: Orders of a customer
+      description: |
+        Returns the orders in `/pedidos` with this `userId`. The customer does not need to be
+        registered: an unknown `userId` returns an empty list, not 404.
+      operationId: listCustomerOrders
+      responses:
+        '200':
+          description: The customer's orders (empty list if none)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/customers/{userId}/shipping-address:
+    parameters:
+      - $ref: '#/components/parameters/UserId'
+    get:
+      tags: [Shipping address]
+      summary: Get the shipping address
+      operationId: getShippingAddress
+      responses:
+        '200':
+          description: The customer's shipping address
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingAddressDto'
+        '404':
+          description: The customer does not exist, or has no shipping address
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+              examples:
+                customerNotFound:
+                  summary: Unknown customer
+                  value:
+                    type: about:blank
+                    title: Recurso no encontrado
+                    status: 404
+                    detail: No existe un cliente con userId abc
+                    instance: /api/v1/customers/abc/shipping-address
+                noAddress:
+                  summary: Customer without address
+                  value:
+                    type: about:blank
+                    title: Recurso no encontrado
+                    status: 404
+                    detail: El cliente b446eb39-84fc-46e2-923b-91771d806c38 no tiene dirección registrada
+                    instance: /api/v1/customers/b446eb39-84fc-46e2-923b-91771d806c38/shipping-address
+    put:
+      tags: [Shipping address]
+      summary: Create or replace the shipping address
+      operationId: saveShippingAddress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShippingAddressDto'
+      responses:
+        '200':
+          description: Address saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingAddressDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Shipping address]
+      summary: Delete the shipping address
+      operationId: deleteShippingAddress
+      responses:
+        '204':
+          description: Address deleted
+        '404':
+          description: The customer does not exist, or has no shipping address
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /api/v1/orders:
+    get:
+      tags: [Orders]
+      summary: List orders
+      operationId: listOrders
+      responses:
+        '200':
+          description: All orders with their products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/orders/{orderRef}:
+    parameters:
+      - name: orderRef
+        in: path
+        required: true
+        description: Order number
+        schema:
+          type: string
+        example: '3010091676'
+    get:
+      tags: [Orders]
+      summary: Get an order
+      operationId: getOrder
+      responses:
+        '200':
+          description: Order found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/search/orders:
+    get:
+      tags: [Search]
+      summary: Search orders
+      description: |
+        Every filter is optional; the ones provided are combined with AND. Results are sorted by
+        relevance (exact, then prefix, then contains, then approximate), ties by `orderRef`.
+        Without filters, every order is returned up to `limit`.
+      operationId: searchOrders
+      parameters:
+        - name: orderRef
+          in: query
+          description: Text to match against the order number
+          schema:
+            type: string
+          example: '301009'
+        - name: orderStatus
+          in: query
+          description: Text to match against the estimated delivery date (`yyyy-MM-dd`), e.g. a month
+          schema:
+            type: string
+          example: 2025-11
+        - name: storeName
+          in: query
+          description: Text to match against the store name
+          schema:
+            type: string
+          example: angelopolis
+        - name: item
+          in: query
+          description: Text to match against the name of any product in the order
+          schema:
+            type: string
+          example: levis
+        - name: limit
+          in: query
+          description: Maximum results. Values of 0 or less use 20; values above 100 are capped at 100.
+          schema:
+            type: integer
+            format: int32
+            default: 20
+      responses:
+        '200':
+          description: Matching orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /api/v1/search/items:
+    get:
+      tags: [Search]
+      summary: Search products (type ahead)
+      description: |
+        Matches `query` against each product's `displayName`. A blank `query` returns an empty list.
+        Results are sorted by relevance, ties by `displayName`.
+      operationId: searchItems
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: Text typed by the user
+          schema:
+            type: string
+          examples:
+            prefix:
+              summary: Prefix
+              value: pla
+            withoutSpaces:
+              summary: Without spaces
+              value: playstation
+            typo:
+              summary: Typo
+              value: logitec
+        - name: limit
+          in: query
+          description: Maximum results. Values of 0 or less use 20; values above 100 are capped at 100.
+          schema:
+            type: integer
+            format: int32
+            default: 10
+      responses:
+        '200':
+          description: Matching products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ItemSearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+components:
+  parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      description: Customer id; the same value as `userId` in /pedidos
+      schema:
+        type: string
+      example: 75c97531-abf5-4524-8107-90aa48d08efc
+
+  responses:
+    BadRequest:
+      description: Invalid input (body validation, malformed JSON, missing or invalid query parameter)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: about:blank
+            title: Bad Request
+            status: 400
+            detail: Invalid request content.
+            instance: /api/v1/customers
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: about:blank
+            title: Recurso no encontrado
+            status: 404
+            detail: No existe un cliente con userId abc
+            instance: /api/v1/customers/abc
+    Conflict:
+      description: A customer with this userId already exists
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: about:blank
+            title: Cliente duplicado
+            status: 409
+            detail: Ya existe un cliente con userId 75c97531-abf5-4524-8107-90aa48d08efc
+            instance: /api/v1/customers
+    ServiceUnavailable:
+      description: The external /pedidos or /items service failed or could not be reached
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetail'
+          example:
+            type: about:blank
+            title: Servicio externo no disponible
+            status: 503
+            detail: Fail retrieve from pedidos
+            instance: /api/v1/orders
+
+  schemas:
+    ShippingAddressDto:
+      type: object
+      description: Shipping address
+      required: [street, exteriorNumber, neighborhood, city, state, zipCode, country]
+      properties:
+        street:
+          type: string
+          maxLength: 120
+          example: Av. Vasco de Quiroga
+        exteriorNumber:
+          type: string
+          maxLength: 20
+          example: '3800'
+        interiorNumber:
+          type: string
+          maxLength: 20
+          nullable: true
+          example: Depto 4B
+        neighborhood:
+          type: string
+          maxLength: 80
+          example: Santa Fe
+        city:
+          type: string
+          maxLength: 80
+          example: Cuajimalpa de Morelos
+        state:
+          type: string
+          maxLength: 60
+          example: Ciudad de México
+        zipCode:
+          type: string
+          pattern: '^\d{5}$'
+          description: Exactly 5 digits
+          example: '05348'
+        country:
+          type: string
+          maxLength: 60
+          example: México
+        references:
+          type: string
+          maxLength: 250
+          nullable: true
+          example: Frente al centro comercial
+
+    CreateCustomerRequest:
+      type: object
+      required: [userId, firstName, lastName, email]
+      properties:
+        userId:
+          type: string
+          maxLength: 64
+          description: Same value as `userId` in /pedidos
+          example: 75c97531-abf5-4524-8107-90aa48d08efc
+        firstName:
+          type: string
+          maxLength: 80
+          example: María
+        lastName:
+          type: string
+          maxLength: 80
+          example: González
+        maternalLastName:
+          type: string
+          maxLength: 80
+          nullable: true
+          example: López
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          example: maria.gonzalez@example.com
+        shippingAddress:
+          allOf:
+            - $ref: '#/components/schemas/ShippingAddressDto'
+          nullable: true
+
+    UpdateCustomerRequest:
+      type: object
+      required: [firstName, lastName, email]
+      properties:
+        firstName:
+          type: string
+          maxLength: 80
+          example: María José
+        lastName:
+          type: string
+          maxLength: 80
+          example: González
+        maternalLastName:
+          type: string
+          maxLength: 80
+          nullable: true
+          example: López
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          example: mj.gonzalez@example.com
+        shippingAddress:
+          allOf:
+            - $ref: '#/components/schemas/ShippingAddressDto'
+          nullable: true
+          description: Omit or send `null` to keep the current address
+
+    CustomerResponse:
+      type: object
+      properties:
+        userId:
+          type: string
+          example: 75c97531-abf5-4524-8107-90aa48d08efc
+        firstName:
+          type: string
+          example: María
+        lastName:
+          type: string
+          example: González
+        maternalLastName:
+          type: string
+          nullable: true
+          example: López
+        email:
+          type: string
+          example: maria.gonzalez@example.com
+        shippingAddress:
+          allOf:
+            - $ref: '#/components/schemas/ShippingAddressDto'
+          nullable: true
+        orders:
+          type: array
+          description: '`orderRef` of the customer''s orders in /pedidos'
+          items:
+            type: string
+          example: ['3010091676', '30100916760987', '632005897']
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-01T16:04:12.345Z'
+        updatedAt:
+          type: string
+          format: date-time
+          example: '2026-12-01T16:04:12.345Z'
+
+    ItemResponse:
+      type: object
+      description: A product in an order
+      properties:
+        itemId:
+          type: string
+          description: Product id within the order (`orderRef-skuId`)
+          example: 3010091676-1132351437
+        skuId:
+          type: string
+          example: '1132351437'
+        displayName:
+          type: string
+          example: Pantalón Levi´s
+        quantity:
+          type: integer
+          format: int32
+          example: 3
+        deliveryStatus:
+          type: string
+          example: Compra en línea
+
+    OrderResponse:
+      type: object
+      properties:
+        orderRef:
+          type: string
+          example: '3010091676'
+        userId:
+          type: string
+          example: 75c97531-abf5-4524-8107-90aa48d08efc
+        channel:
+          type: string
+          description: Sales channel. Unrecognized values from /pedidos become `UNKNOWN`.
+          enum: [ONLINE, PHYSICAL, UNKNOWN]
+          example: ONLINE
+        statusOrder:
+          type: string
+          format: date
+          nullable: true
+          description: Order status, expressed as the estimated delivery date. `null` if /pedidos sends an invalid date.
+          example: '2025-12-06'
+        storeName:
+          type: string
+          example: L  SANTA FE
+        marketPlace:
+          type: boolean
+          example: false
+        giftRegistry:
+          type: boolean
+          example: false
+        items:
+          type: array
+          description: Products of the order. Item ids not found in /items are omitted.
+          items:
+            $ref: '#/components/schemas/ItemResponse'
+
+    ItemSearchResponse:
+      type: object
+      description: A product found by the search, with the order it belongs to
+      properties:
+        orderRef:
+          type: string
+          example: '20251216366900020031'
+        userId:
+          type: string
+          example: aa2ae8bf-6b32-45dc-bb69-14e899bd8fed
+        itemId:
+          type: string
+          example: 20251216366900020031-898
+        skuId:
+          type: string
+          example: '898'
+        displayName:
+          type: string
+          example: Play Station 5
+        quantity:
+          type: integer
+          format: int32
+          example: 1
+        deliveryStatus:
+          type: string
+          example: Pedido entregado
+
+    ProblemDetail:
+      type: object
+      description: Error response (RFC 9457)
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string

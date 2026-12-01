@@ -12,7 +12,8 @@ The API includes:
 
 
 ## Live Demo
-
+## Cloud Deployment
+Application is deployed in GCP cloud provider: https://orders-api-493267257543.us-central1.run.app
 ## Documentation
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
 - The Postman collection will be maintained in [`docs/`](docs/). It can be imported directly into Postman.
