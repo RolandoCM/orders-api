@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-
+/** Output adapter that reads every order from the external {@code /pedidos} service. */
 @Component
 public class ApiOrderAdapter implements OrderProviderPort {
   private final RestClient restClient;

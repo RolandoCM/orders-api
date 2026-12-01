@@ -24,7 +24,10 @@ public class OrderQueryService implements OrdersQueryUseCase {
     this.orderProvider = orderProvider;
     this.itemProvider = itemProvider;
   }
-
+  /**
+   * Order aggregator: combines {@code /pedidos} with {@code /items} to build complete orders.
+   *
+   */
   @Override
   public List<Order> findAll() {
     return assemble(order -> true);

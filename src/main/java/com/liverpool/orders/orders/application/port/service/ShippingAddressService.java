@@ -8,7 +8,10 @@ import com.liverpool.orders.orders.domain.model.Customer;
 import com.liverpool.orders.orders.domain.model.ShippingAddress;
 import java.time.Clock;
 import org.springframework.stereotype.Service;
-
+/**
+ * Shipping address use cases. The address is embedded in the customer document, so every change
+ * saves the whole customer and updates its {@code updatedAt}.
+ */
 @Service
 public class ShippingAddressService implements ManageShippingAddressUseCase {
   private final CustomerRepositoryPort customerRepository;

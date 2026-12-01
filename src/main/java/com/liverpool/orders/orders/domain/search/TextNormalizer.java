@@ -7,8 +7,18 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
- * Text Normalizer
+ * Normalizes text so that searches ignore formatting differences.
  *
+ * <p>Rules, in order:
+ *
+ * <ol>
+ *   <li>Remove accents and other diacritics ({@code "Angelópolis" -> "Angelopolis"}).
+ *   <li>Convert to lower case.
+ *   <li>Remove apostrophes, including the loose acute accent used in the source data ({@code
+ *       "levi´s" -> "levis"}).
+ *   <li>Replace commas, hyphens and any other non-alphanumeric character with a space, and collapse
+ *       repeated spaces ({@code "L  SANTA FE" -> "l santa fe"}).
+ * </ol>
  */
 public final class TextNormalizer {
 
@@ -19,10 +29,10 @@ public final class TextNormalizer {
   private TextNormalizer() {}
 
   /**
-   * Normaliza un texto según las reglas de la clase.
+   * Applies the normalization rules described in the class documentation.
    *
-   * @param text texto original (puede ser {@code null})
-   * @return texto normalizado; cadena vacía si la entrada es nula o vacía
+   * @param text original text; may be {@code null}
+   * @return normalized text, or an empty string when the input is {@code null} or blank
    */
   public static String normalize(String text) {
     if (text == null || text.isBlank()) {
@@ -36,10 +46,10 @@ public final class TextNormalizer {
   }
 
   /**
-   * Normaliza el texto y lo divide en palabras.
+   * Normalizes the text and splits it into words.
    *
-   * @param text texto original
-   * @return palabras normalizadas; lista vacía si no hay contenido
+   * @param text original text; may be {@code null}
+   * @return normalized words, or an empty list when there is no content
    */
   public static List<String> tokenize(String text) {
     String normalized = normalize(text);

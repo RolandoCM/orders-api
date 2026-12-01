@@ -15,7 +15,16 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
-
+/**
+ * Tolerant (type-ahead) search over orders and products, using {@link FuzzyMatcher}.
+ *
+ * <p><b>Orders:</b> every filter provided must match (AND). An order's score is the sum of the
+ * scores of its filters, and results are sorted by score (lower is better), then by {@code
+ * orderRef}.
+ *
+ * <p><b>Products:</b> each item's {@code displayName} is scored on its own; results are sorted by
+ * score, then by {@code displayName}.
+ */
 @Service
 public class OrderSearchService implements SearchOrdersUseCase {
   public static final int DEFAULT_LIMIT = 20;

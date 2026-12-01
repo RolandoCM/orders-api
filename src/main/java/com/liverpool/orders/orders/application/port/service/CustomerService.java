@@ -12,7 +12,10 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.stereotype.Service;
-
+/**
+ * Customer use cases. Besides the CRUD, it keeps each customer's {@code orders} in sync with
+ * {@code /pedidos}: they are filled on create and refreshed on every update.
+ */
 @Service
 public class CustomerService implements ManageCustomerUseCase {
 
