@@ -7,7 +7,7 @@
 // Los userId son los mismos del servicio /pedidos, y "orders" ya trae sus orderRef,
 //  CustomerDocument: _id = userId.
 
-const database = db.getSiblingDB('liverpool_orders');
+const database = db.getSiblingDB('orders');
 const now = new Date();
 
 database.customers.insertMany([
