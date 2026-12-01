@@ -6,6 +6,8 @@ services:
       - "27017:27017"
     volumes:
       - mongodb-data:/data/db
+      # script preload: only when the volume is empty
+      - ./docker/pre-data:/docker-entrypoint-initdb.d:ro
 
   orders-api:
     build: .

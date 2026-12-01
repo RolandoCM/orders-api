@@ -11,14 +11,14 @@ final class CustomerDocumentMapper {
     static CustomerDocument toDocument(Customer customer) {
         return new CustomerDocument(customer.userId(), customer.firstName(),
                 customer.lastName(), customer.maternalLastName(), customer.email(),
-                toDocument(customer.shippingAddress()), customer.orders(), customer.createAt(),
-                customer.updatedAt(), customer.active());
+                toDocument(customer.shippingAddress()), customer.orders(), customer.createdAt(),
+                customer.updatedAt());
     }
     static Customer toDomain(CustomerDocument customerDocument) {
         return new Customer(customerDocument.userId(),customerDocument.firstName(),
                 customerDocument.lastName(), customerDocument.maternalLastName(),
                 customerDocument.email(), toDomain(customerDocument.shippingAddress()), customerDocument.orders(),
-                customerDocument.createAt(), customerDocument.updatedAt(), customerDocument.active());
+                customerDocument.createAt(), customerDocument.updatedAt());
 
     }
     private static ShippingAddress toDomain(ShippingAddressDocument sad) {

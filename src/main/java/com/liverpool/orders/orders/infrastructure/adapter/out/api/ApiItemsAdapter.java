@@ -18,7 +18,7 @@ public class ApiItemsAdapter implements ItemProviderPort {
 
     private final RestClient restClient;
 
-    public ApiItemsAdapter(@Qualifier("api-items-client") RestClient restClient) {
+    public ApiItemsAdapter(@Qualifier("items-api-client") RestClient restClient) {
         this.restClient = restClient;
     }
     @Override

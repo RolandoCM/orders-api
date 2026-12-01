@@ -18,6 +18,5 @@ public record CustomerDocument(
         ShippingAddressDocument shippingAddress,
         List<String> orders,
         Instant createAt,
-        Instant updatedAt,
-        boolean active) {
+        Instant updatedAt) {
 }
