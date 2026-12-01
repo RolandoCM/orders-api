@@ -12,7 +12,9 @@ The API includes:
 
 
 ## Live Demo
-- https://www.loom.com/share/fc2892812145420bb939490a6f35e370
+- Demo: https://www.loom.com/share/8233bbcbc98b41e094af3f8d0d8d5bfb
+- Architecture: https://www.loom.com/share/dcf50a045f6a4bf5bcc298dee9a6edaf
+- APP: https://www.loom.com/share/db04699598494adcbb04fec9d554fdaa
 ## Cloud Deployment
 Application is deployed in GCP cloud provider: https://orders-api-493267257543.us-central1.run.app
 ## Documentation
