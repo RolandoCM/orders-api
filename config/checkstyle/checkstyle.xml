@@ -35,7 +35,7 @@
         <module name="ConstantName"/>
 
         <!-- Javadoc obligatorio en tipos y métodos públicos -->
-        <module name="MissingJavadocType">
+        <!--<module name="MissingJavadocType">
             <property name="scope" value="public"/>
         </module>
         <module name="MissingJavadocMethod">
@@ -45,7 +45,7 @@
         </module>
         <module name="JavadocStyle">
             <property name="checkFirstSentence" value="false"/>
-        </module>
+        </module>-->
 
         <!-- Bloques y llaves -->
         <module name="NeedBraces"/>

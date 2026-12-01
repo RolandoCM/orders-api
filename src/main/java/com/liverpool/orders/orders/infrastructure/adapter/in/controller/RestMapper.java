@@ -1,11 +1,18 @@
 package com.liverpool.orders.orders.infrastructure.adapter.in.controller;
 
 import com.liverpool.orders.orders.application.port.in.CustomerCommand;
+import com.liverpool.orders.orders.application.port.in.ItemSearchResult;
 import com.liverpool.orders.orders.domain.model.Customer;
 import com.liverpool.orders.orders.domain.model.Item;
 import com.liverpool.orders.orders.domain.model.Order;
 import com.liverpool.orders.orders.domain.model.ShippingAddress;
-import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.*;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CreateCustomerRequest;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CustomerResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.ItemResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.ItemSearchResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.OrderResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.ShippingAddressDto;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.UpdateCustomerRequest;
 
 public final class RestMapper {
 
@@ -15,7 +22,7 @@ public final class RestMapper {
     return new CustomerCommand(
         request.userId().trim(),
         request.firstName(),
-        request.paternalLastName(),
+        request.lastName(),
         request.maternalLastName(),
         request.email(),
         toDomain(request.shippingAddress()));
@@ -25,7 +32,7 @@ public final class RestMapper {
     return new CustomerCommand(
         userId,
         request.firstName(),
-        request.paternalLastName(),
+        request.lastName(),
         request.maternalLastName(),
         request.email(),
         toDomain(request.shippingAddress()));
@@ -88,11 +95,17 @@ public final class RestMapper {
         order.items().stream().map(RestMapper::toResponse).toList());
   }
 
-  /*public static ItemSearchResponse toResponse(ItemSearchResult result) {
-    OrderItem item = result.item();
-    return new ItemSearchResponse(result.orderRef(), result.userId(), item.itemId(), item.skuId(),
-            item.displayName(), item.quantity(), item.deliveryStatus());
-  }*/
+  public static ItemSearchResponse toResponse(ItemSearchResult result) {
+    Item item = result.item();
+    return new ItemSearchResponse(
+        result.orderRef(),
+        result.userId(),
+        item.itemId(),
+        item.skuId(),
+        item.displayName(),
+        item.quantity(),
+        item.deliveryStatus());
+  }
 
   private static ItemResponse toResponse(Item item) {
     return new ItemResponse(

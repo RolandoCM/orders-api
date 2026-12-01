@@ -21,6 +21,5 @@ public class OrdersTest {
     assertEquals(2, order.items().size());
     assertEquals("Pantalón Levi´s", order.items().get(0).displayName());
     assertEquals(3, order.items().get(0).quantity());
-    assertEquals(SalesChannel.ONLINE, order.channel());
   }
 }

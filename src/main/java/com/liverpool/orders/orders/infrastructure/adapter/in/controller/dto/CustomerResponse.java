@@ -4,12 +4,13 @@ import java.time.Instant;
 import java.util.List;
 
 public record CustomerResponse(
-    String userId,
-    String firstName,
-    String paternalLastName,
-    String maternalLastName,
-    String email,
-    ShippingAddressDto shippingAddress,
-    List<String> orders,
-    Instant createdAt,
-    Instant updatedAt) {}
+        String userId,
+        String firstName,
+        String lastName,
+        String maternalLastName,
+        String email,
+        ShippingAddressDto shippingAddress,
+        List<String> orders,
+        Instant createdAt,
+        Instant updatedAt) {
+}

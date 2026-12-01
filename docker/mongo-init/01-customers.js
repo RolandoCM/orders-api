@@ -14,7 +14,7 @@ database.customers.insertMany([
     {
         _id: '75c97531-abf5-4524-8107-90aa48d08efc',
         firstName: 'María',
-        paternalLastName: 'González',
+        lastName: 'González',
         maternalLastName: 'López',
         email: 'maria.gonzalez@example.com',
         shippingAddress: {
@@ -35,7 +35,7 @@ database.customers.insertMany([
     {
         _id: 'aa2ae8bf-6b32-45dc-bb69-14e899bd8fed',
         firstName: 'José',
-        paternalLastName: 'Hernández',
+        lastName: 'Hernández',
         maternalLastName: 'Martínez',
         email: 'jose.hernandez@example.com',
         shippingAddress: {
@@ -56,7 +56,7 @@ database.customers.insertMany([
     {
         _id: 'b446eb39-84fc-46e2-923b-91771d806c38',
         firstName: 'Ana',
-        paternalLastName: 'Ramírez',
+        lastName: 'Ramírez',
         maternalLastName: 'Torres',
         email: 'ana.ramirez@example.com',
         shippingAddress: null,
@@ -67,7 +67,7 @@ database.customers.insertMany([
     {
         _id: '93a5c099-3bbe-4718-8a0a-2e1bae0e08c8',
         firstName: 'Luis',
-        paternalLastName: 'Pérez',
+        lastName: 'Pérez',
         maternalLastName: 'Sánchez',
         email: 'luis.perez@example.com',
         shippingAddress: {
@@ -88,7 +88,7 @@ database.customers.insertMany([
     {
         _id: 'f6ec8262-7017-4532-a382-70c86e7844fc',
         firstName: 'Sofía',
-        paternalLastName: 'Castillo',
+        lastName: 'Castillo',
         maternalLastName: 'Flores',
         email: 'sofia.castillo@example.com',
         shippingAddress: {

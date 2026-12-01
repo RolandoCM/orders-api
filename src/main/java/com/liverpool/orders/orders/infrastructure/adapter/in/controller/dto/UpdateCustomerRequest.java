@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 
 public record UpdateCustomerRequest(
     @NotBlank @Size(max = 80) String firstName,
-    @NotBlank @Size(max = 80) String paternalLastName,
+    @NotBlank @Size(max = 80) String lastName,
     @Size(max = 80) String maternalLastName,
     @NotBlank @Email @Size(max = 120) String email,
     @Valid ShippingAddressDto shippingAddress) {}

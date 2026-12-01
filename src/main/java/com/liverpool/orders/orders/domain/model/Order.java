@@ -1,5 +1,8 @@
 package com.liverpool.orders.orders.domain.model;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +17,7 @@ public record Order(
     boolean giftRegistry,
     List<Item> items,
     String storeName) {
-
+  private static final Logger LOG = LoggerFactory.getLogger(Order.class);
   public static Order create(OrderSummary orderSummary, Map<String, Item> itemsById) {
     List<Item> items = new ArrayList<>();
     for (String itemId : orderSummary.items()) {
@@ -22,7 +25,7 @@ public record Order(
       if (item != null) {
         items.add(item);
       } else {
-        throw new RuntimeException("Invalid id");
+        LOG.warn("No item found for itemId {}", itemId);
       }
     }
     return new Order(

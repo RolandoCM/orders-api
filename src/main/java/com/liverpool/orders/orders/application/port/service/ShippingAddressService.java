@@ -40,7 +40,7 @@ public class ShippingAddressService implements ManageShippingAddressUseCase {
     if (customer.shippingAddress() == null) {
       throw new ShippingAddressNotFoundException(userId);
     }
-    customerRepository.save(customer).withShippingAddress(null, clock.instant());
+    customerRepository.save(customer.withShippingAddress(null, clock.instant()));
   }
 
   private Customer findCustomer(String userId) {

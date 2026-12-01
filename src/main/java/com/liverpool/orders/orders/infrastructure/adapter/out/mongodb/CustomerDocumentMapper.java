@@ -30,7 +30,7 @@ final class CustomerDocumentMapper {
         customerDocument.email(),
         toDomain(customerDocument.shippingAddress()),
         customerDocument.orders(),
-        customerDocument.createAt(),
+        customerDocument.createdAt(),
         customerDocument.updatedAt());
   }
 
