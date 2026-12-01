@@ -1,12 +1,15 @@
 package com.liverpool.orders.orders.infrastructure.adapter.in.controller;
 
 import com.liverpool.orders.orders.application.port.in.ManageCustomerUseCase;
+import com.liverpool.orders.orders.application.port.in.OrdersQueryUseCase;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CreateCustomerRequest;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CustomerResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.OrderResponse;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.UpdateCustomerRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,9 +18,11 @@ import org.springframework.web.bind.annotation.*;
 public class CustomerController {
 
   private final ManageCustomerUseCase customerService;
+  private final OrdersQueryUseCase ordersQuery;
 
-  public CustomerController(ManageCustomerUseCase customerService) {
+  public CustomerController(ManageCustomerUseCase customerService, OrdersQueryUseCase ordersQuery) {
     this.customerService = customerService;
+    this.ordersQuery = ordersQuery;
   }
 
   @PostMapping
@@ -49,5 +54,11 @@ public class CustomerController {
   public ResponseEntity<Void> delete(@PathVariable String userId) {
     customerService.delete(userId);
     return ResponseEntity.noContent().build();
+  }
+
+  @GetMapping("/{userId}/orders")
+  public ResponseEntity<List<OrderResponse>> getByUserId(@PathVariable String userId) {
+    return ResponseEntity.status(HttpStatus.OK)
+        .body(ordersQuery.findAllByUserId(userId).stream().map(RestMapper::toResponse).toList());
   }
 }
