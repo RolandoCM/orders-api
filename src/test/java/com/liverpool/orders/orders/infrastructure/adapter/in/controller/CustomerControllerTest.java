@@ -2,6 +2,7 @@ package com.liverpool.orders.orders.infrastructure.adapter.in.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -83,6 +84,15 @@ class CustomerControllerTest {
 
         mockMvc.perform(get("/api/v1/customers/x"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    public void validateCustomerDuplicationTest()  throws Exception {
+
+        when(manageCustomer.create(any())).thenThrow(new CustomerAlreadyExistsException("75c97531-abf5-4524-8107-90aa48d08efc"));
+        mockMvc.perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content(BODY))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.msg").value("Cliente duplicado"));
     }
 }
 

@@ -67,16 +67,12 @@ public class OrderSearchService implements SearchOrdersUseCase {
     List<ItemSearchResult> results = new ArrayList<>();
     for (Order order : ordersQuery.findAll()) {
       for (Item item : order.items()) {
-        matcher
-            .score(query, item.displayName())
-            .ifPresent(score ->
-                results.add(new ItemSearchResult(order.orderRef(), order.userId(), item, score)));
+        if (query.equals(item.displayName())) {
+          results.add(new ItemSearchResult(order.orderRef(), order.userId(), item));
+        }
       }
     }
     return results.stream()
-        .sorted(
-            Comparator.comparingInt(ItemSearchResult::score)
-                .thenComparing(result -> result.item().displayName()))
         .limit(sanitizeLimit(limit))
         .toList();
   }

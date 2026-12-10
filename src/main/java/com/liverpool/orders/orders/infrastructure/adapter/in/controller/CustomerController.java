@@ -4,6 +4,7 @@ import com.liverpool.orders.orders.application.port.in.ManageCustomerUseCase;
 import com.liverpool.orders.orders.application.port.in.OrdersQueryUseCase;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CreateCustomerRequest;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.CustomerResponse;
+import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.GeneralResponse;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.OrderResponse;
 import com.liverpool.orders.orders.infrastructure.adapter.in.controller.dto.UpdateCustomerRequest;
 import jakarta.validation.Valid;
@@ -26,6 +27,7 @@ public class CustomerController {
 
   private final ManageCustomerUseCase customerService;
   private final OrdersQueryUseCase ordersQuery;
+  private static final String MESSAGE = "exitoso";
 
   public CustomerController(ManageCustomerUseCase customerService, OrdersQueryUseCase ordersQuery) {
     this.customerService = customerService;
@@ -33,11 +35,12 @@ public class CustomerController {
   }
 
   @PostMapping
-  public ResponseEntity<CustomerResponse> create(
+  public ResponseEntity<GeneralResponse<CustomerResponse>> create(
       @Valid @RequestBody CreateCustomerRequest request) {
     CustomerResponse body =
         RestMapper.toResponse(customerService.create(RestMapper.toCommand(request)));
-    return ResponseEntity.created(URI.create("/api/v1/customers/" + body.userId())).body(body);
+    var response = new GeneralResponse<>(body, MESSAGE, HttpStatus.CREATED.value());
+    return ResponseEntity.created(URI.create("/api/v1/customers/" + body.userId())).body(response);
   }
 
   @GetMapping
