@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  */
 public final class TextNormalizer {
 
+  // Patterns for normalization. The order of the rules is important, so we keep them separate.
   private static final Pattern DIACRITICS = Pattern.compile("\\p{M}+");
   private static final Pattern APOSTROPHES = Pattern.compile("[\\u00B4'\\u2018\\u2019`]");
   private static final Pattern SEPARATORS = Pattern.compile("[^a-z0-9]+");

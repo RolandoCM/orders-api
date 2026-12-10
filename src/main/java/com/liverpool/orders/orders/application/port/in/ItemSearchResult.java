@@ -6,4 +6,8 @@ import com.liverpool.orders.orders.domain.model.Item;
  *
  * @param score relevance from {@code FuzzyMatcher}; <b>lower is better</b>
  */
-public record ItemSearchResult(String orderRef, String userId, Item item, int score) {}
+public record ItemSearchResult(String orderRef, String userId, Item item, Integer score) {
+    public ItemSearchResult(String orderRef, String userId, Item item) {
+        this(orderRef, userId, item, null);
+    }
+}
